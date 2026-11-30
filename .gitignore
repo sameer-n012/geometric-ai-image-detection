@@ -1,0 +1,16 @@
+__pycache__/
+.venv/
+build/
+dist/
+
+data/
+results/raw/
+papers/
+
+.env
+
+.DS_Store
+.vscode/
+.idea/
+.settings.json
+.ropeproject

@@ -1,0 +1,21 @@
+[project]
+name = "geometric-detection"
+version = "0.1.0"
+authors = [
+    { name = "Bofan Chen" },
+    { name = "Alan Luo" },
+    { name = "Sameer Narendran" },
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.18,<0.13.0"]
+build-backend = "uv_build"
