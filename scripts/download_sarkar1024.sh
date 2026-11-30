@@ -12,7 +12,7 @@
 # Output: data/raw/sarkar1024/.
 
 set -euo pipefail
-source "./download_common.sh"
+source "scripts/download_common.sh"
 
 HF_BASE="https://huggingface.co/datasets/amitabh3/Projective-Geometry-1024/resolve/main"
 OUT_DIR="$DATA_RAW/sarkar1024"

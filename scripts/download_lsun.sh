@@ -16,7 +16,7 @@
 # Output: data/raw/lsun/<CATEGORY>_<SPLIT>_lmdb.zip and the unzipped folder <CATEGORY>_<SPLIT>_lmdb/.
 
 set -euo pipefail
-source "./download_common.sh"
+source "scripts/download_common.sh"
 
 BASE="http://dl.yf.io/lsun/scenes"
 OUT_DIR="$DATA_RAW/lsun"

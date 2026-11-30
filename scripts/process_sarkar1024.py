@@ -221,7 +221,7 @@ def process_set(name: str, n: int, seed: int, workers: int, raw_dir: Path, out_r
 
                 try:
                     writer.add(member, PurePosixPath(member).stem, future.result())
-                except (RuntimeError, ValueError, zlib.error) as exc:
+                except (OSError, RuntimeError, ValueError, zlib.error) as exc:
                     failed.append(f"{member}: {exc}")
 
                 if done % 100 == 0:
