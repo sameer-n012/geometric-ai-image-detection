@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Run from the repository root.
 # Downloads the BDD100K images. These are real street scenes as 1280x720 dashcam frames.
-# `process_bdd100k.py` is then used to decode each image and preprocess it.
 #
 # Source: http://dl.yf.io/bdd100k/
 #
@@ -15,13 +14,16 @@
 # Output: data/raw/bdd100k/.
 
 set -euo pipefail
-source "scripts/download_common.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/download_common.sh"
 
 BASE="http://dl.yf.io/bdd100k"
 OUT_DIR="$DATA_RAW/bdd100k"
-mkdir -p "$OUT_DIR"
-
 variant="${1:-small}"
+if [ "$variant" = "--help" ] || [ "$variant" = "-h" ]; then
+    echo "Usage: $0 [small|big]"
+    exit 0
+fi
+[ "$#" -le 1 ] || die "usage: $0 [small|big]"
 if [ "$variant" = "small" ]; then
     variant="10k"
 elif [ "$variant" = "big" ]; then

@@ -1,7 +1,8 @@
 # Shared functions for the download_*.sh scripts.
-# Called via `source scripts/download_common.sh` from the other scripts.
+# Sourced by the dataset download scripts.
 
-DATA_RAW="./data/raw"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+DATA_RAW="${DATA_RAW:-$REPO_ROOT/data/raw}"
 USER_AGENT="geometric-detection-data-script/0.1"
 
 die() {
@@ -28,8 +29,34 @@ sha256_of() {
 head_header() {
     local url="$1" name="$2"
     shift 2
-    curl -sSIL --max-time 60 -A "$USER_AGENT" "$@" "$url" | tr -d '\r' |
+    curl -fsSIL --max-time 60 -A "$USER_AGENT" "$@" "$url" | tr -d '\r' |
         awk -v n="$(echo "$name" | tr '[:upper:]' '[:lower:]')" -F': ' 'tolower($1)==n {v=$2} END {print v}'
+}
+
+# Hugging Face publishes the archive size and SHA-256 on its redirect response.
+hf_archive_info() {
+    local url="$1"
+    local -a auth=()
+    if [ -n "${HF_TOKEN:-}" ]; then
+        auth=(-H "Authorization: Bearer $HF_TOKEN")
+    fi
+    curl -fsSI --max-time 60 -A "$USER_AGENT" "${auth[@]}" "$url" | tr -d '\r' |
+        awk 'tolower($1)=="x-linked-size:" {size=$2}
+             tolower($1)=="x-linked-etag:" {sha=$2; gsub(/"/, "", sha)}
+             END {print size, sha}'
+}
+
+fetch_hf_archive() {
+    local url="$1" dest="$2" metadata size sha
+    local -a auth=()
+    if [ -n "${HF_TOKEN:-}" ]; then
+        auth=(-H "Authorization: Bearer $HF_TOKEN")
+    fi
+    metadata="$(hf_archive_info "$url")" || die "could not get archive metadata for $url"
+    read -r size sha <<< "$metadata"
+    [[ "$size" =~ ^[1-9][0-9]*$ && "$sha" =~ ^[[:xdigit:]]{64}$ ]] ||
+        die "missing archive size or SHA-256 for $url"
+    fetch "$url" "$dest" "$size" "$sha" "${auth[@]}"
 }
 
 # Print human readable size
@@ -53,8 +80,10 @@ fetch() {
 
     mkdir -p "$(dirname "$dest")"
     echo "Downloading $(basename "$dest") ($(gb "$size")) from $url..."
-    curl -fL --progress-bar --retry 5 --retry-delay 10 --retry-all-errors -C - -A "$USER_AGENT" "$@" \
-        -o "$dest.part" "$url" || die "download failed for $url (partial file at: $dest.part)"
+    if [ ! -f "$dest.part" ] || [ "$(file_size "$dest.part")" -lt "$size" ]; then
+        curl -fL --progress-bar --retry 3 --connect-timeout 20 -C - -A "$USER_AGENT" "$@" \
+            -o "$dest.part" "$url" || die "download failed for $url (partial file at: $dest.part)"
+    fi
 
     local got="$(file_size "$dest.part")"
     [ "$got" = "$size" ] || die "size mismatch for $dest.part: expected $size, got $got"
