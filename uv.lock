@@ -61,10 +61,11 @@ wheels = [
 ]
 
 [[package]]
-name = "geodetect"
+name = "geometric-detection"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "lmdb" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "opencv-python-headless" },
@@ -75,6 +76,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "lmdb", specifier = ">=3.0.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "opencv-python-headless", specifier = ">=5.1.0.95" },
@@ -119,6 +121,20 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/c4/1407df7512a5b36cc79840e01710dc575733c461b13ab866cae77eaf87f3/kiwisolver-1.5.1-graalpy312-graalpy250_312_native-macosx_11_0_arm64.whl", hash = "sha256:482676e5bd48d70ac99d9fc78863469845421e01184fa83f1f9366dc49f7e974", size = 134002, upload-time = "2026-08-28T10:28:08.881Z" },
     { url = "https://files.pythonhosted.org/packages/16/45/c37a21ad5c0ab581a93c55ad544721aaa1f0ae94edb29c6a678a23d013e6/kiwisolver-1.5.1-graalpy312-graalpy250_312_native-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:072bdb15a3c19a5b5dbc8f8fb1f4e1884bf4f3507eeb4cc6334401274d37a5c0", size = 194292, upload-time = "2026-08-28T10:28:11.06Z" },
     { url = "https://files.pythonhosted.org/packages/a6/c1/69f00d627949580e43d57af0aa465df46868d7c29801c137a55374101294/kiwisolver-1.5.1-graalpy312-graalpy250_312_native-win_amd64.whl", hash = "sha256:a5a00665d1a0e26763a7338d7e911d4598fbc1d50dd0d6b7919b7dc6c5d6569f", size = 73362, upload-time = "2026-08-28T10:28:12.449Z" },
+]
+
+[[package]]
+name = "lmdb"
+version = "3.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1f/80/24a4064047b1c98ac73c0ad806f16bcd2d800c2eb460d6e6c2961034b8a1/lmdb-3.0.0.tar.gz", hash = "sha256:06dda0723545e14d56ac7dcd6f582d9922c2ed5e16f1c3f8d0e670a96ec2ee65", size = 1202795, upload-time = "2026-10-02T20:03:36.266Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/49/bd/01db8618d6ed700c9f9b62c2c325f7b3de000dd628efe98eb533800cb26d/lmdb-3.0.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:8db6dc44a58d3dc12867e7b5685be71e8ae442c7997572c5dc8f55d4bfae4688", size = 198201, upload-time = "2026-10-02T20:03:02.81Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/4c/f4dce35fe9e2cb3af4a1274f0c333f8c1fc6d71b8574565379b8184243d7/lmdb-3.0.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:bba67fbf79532bc6ad19bf98a2fc179b3c712e148820c1ced42d928a7a73228b", size = 196902, upload-time = "2026-10-02T20:03:04.164Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/5f/a6826d95c2069e03fda41533aa84cc60210673317f2a545168695e40b25c/lmdb-3.0.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9d97a9d2349941b89d8ddb054c4a9e5a8e398009e2e838ae1d6f35b858db4fb8", size = 565076, upload-time = "2026-10-02T20:03:05.304Z" },
+    { url = "https://files.pythonhosted.org/packages/27/7d/dd705b1a10d67ec1923e6800f9cd1e6eebdb1eee12cd4f8f6ba411766be8/lmdb-3.0.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:99dab02837f6254cc045d95cc5df721a2e5c07a6fcf08826d47328e553adcf8e", size = 569828, upload-time = "2026-10-02T20:03:07.057Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/4f/9bb38e2f0af048003d652f60d5c707b39f67f3f14010ed969d9a036569a2/lmdb-3.0.0-cp312-cp312-win_amd64.whl", hash = "sha256:4a2c08b76c9a00b28f2d28bbebd08687bb8343dda99a33e807a5b4842549b6ee", size = 188441, upload-time = "2026-10-02T20:03:08.825Z" },
+    { url = "https://files.pythonhosted.org/packages/be/ad/f161def40ddfa164cfea88ee05433c4c9d4a3d139d877a5136c5e2d5888f/lmdb-3.0.0-cp312-cp312-win_arm64.whl", hash = "sha256:7661f6f410fcf9fad16e3967823576bdb8001a4405cba93b950e52b640829f25", size = 187093, upload-time = "2026-10-02T20:03:09.982Z" },
 ]
 
 [[package]]
