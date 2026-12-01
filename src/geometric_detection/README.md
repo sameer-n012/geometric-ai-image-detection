@@ -8,6 +8,6 @@ TODO (Alan)
 - [x] scores.py: 3 scores, convergence of lines to vanishing points, camera validity, horizon VPs collinear
 - [x] camera.py: focal length + principal point from vanishing points
 - [x] __init__.py: coordinate convention + helpers
-- [ ] metrics.py: AUC/ROC/TPR @ 1% FPR/etc (sameer)
+- [x] metrics.py: AUC (bootstrap CI), TPR @ 1% FPR (sameer)
 - [x] preprocess.py: image preprocessing (sameer)
 - [x] visualizer.py: draw lines, VPs, etc for failure gallery (sameer)

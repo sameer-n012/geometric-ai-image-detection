@@ -4,6 +4,14 @@ principal point, yaw / pitch / roll) with three orthogonal world directions (2 h
     - segments point to the true VPs + some noise
     - "inconsistent_deg": vertical VP tilted by this many degrees
     - "pp_offset": principal point moved from the center (unit is half diagonal)
+    - "distractor_deg": extra horizontal family, not orthogonal to X / Z
+    - "roll_deg": fixed camera roll magnitude instead of `camera.roll_deg_range`
+    - "decoy_vertical": extra near-vertical family that is NOT the vertical:
+        - {"align": "axis"} -> VP lies on the image y-axis
+        - {"deg": D} -> the true vertical VP rotated by +/- D degrees
+    - "segments": count
+    - "x_width": fraction of width
+    - "length_range": min, max length in pixels
 
 Per scene: VP recovery, whether vertical VP is identified, 2-VP / 3-VP focal
 error, 3-VP principal point error, and scores.
@@ -12,6 +20,7 @@ Per condition: rates with 95 % CIs.
 Usage:
     uv run python experiments/synth_check/run.py [--config experiments/synth_check/config.json]
                                                  [--device auto|cpu|mps|cuda] [--run-name NAME]
+                                                 [--selection MODE] [--vertical-choice aligned|strongest|length_spread]
 Output: results/raw/synth_check/<run>/ (summary.json, per_scene.csv, run.json, gallery/*.png).
 """
 
@@ -28,14 +37,15 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common import load_config, make_run_dir, repo_path, write_csv, write_json, write_config  # noqa: E402
+from common import load_config, make_run_dir, repo_path, write_csv, write_json, write_config
 
-from geometric_detection import FloatArray, is_finite_point, to_euclidean  # noqa: E402
-from geometric_detection.camera import Camera  # noqa: E402
-from geometric_detection.metrics import error_summary, proportion, relative_errors  # noqa: E402
-from geometric_detection.scores import ImageScores, Thresholds, score_image  # noqa: E402
-from geometric_detection.visualizer import render_overlay  # noqa: E402
-from geometric_detection.vp import VanishingPoints, estimate_vps  # noqa: E402
+from geometric_detection import FloatArray, is_finite_point, to_euclidean
+from geometric_detection.camera import Camera
+from geometric_detection.manhattan import estimate_scene_vps
+from geometric_detection.metrics import error_summary, proportion, relative_errors
+from geometric_detection.scores import ImageScores, Thresholds, score_image
+from geometric_detection.visualizer import render_overlay
+from geometric_detection.vp import VERTICAL_CHOICES, VanishingPoints
 
 TRUE_NAMES = ("X", "Z", "vertical")
 
@@ -65,17 +75,19 @@ def rotation(yaw: float, pitch: float, roll: float) -> FloatArray:
 
 
 def segments_toward(
-    vp: FloatArray, n: int, size: tuple[int, int], noise_deg: float, length_range: tuple[float, float], rng: np.random.Generator
+    vp: FloatArray, n: int, size: tuple[int, int], noise_deg: float, length_range: tuple[float, float], rng: np.random.Generator,
+    x_range: tuple[float, float] | None = None,
 ) -> FloatArray:
 
     width, height = size
+    x_lo, x_hi = x_range if x_range is not None else (10.0, width - 11.0)
     out: list[list[float]] = []
 
     for _ in range(50 * n):
         if len(out) == n:
             break
 
-        mid = rng.uniform([10, 10], [width - 11, height - 11])
+        mid = rng.uniform([x_lo, 10], [x_hi, height - 11])
         direction = (to_euclidean(vp) - mid) if is_finite_point(vp) else vp[0:2].copy()
 
         norm = float(np.linalg.norm(direction))
@@ -112,6 +124,23 @@ def random_segments(n: int, size: tuple[int, int], length_range: tuple[float, fl
     return np.array(out).reshape(-1, 4)
 
 
+def decoy_vertical_vp(vertical: FloatArray, center: FloatArray, decoy: dict[str, Any], rng: np.random.Generator) -> FloatArray:
+
+    finite = is_finite_point(vertical)
+    v = to_euclidean(vertical) - center if finite else np.asarray(vertical[0:2], dtype=np.float64)
+    norm = float(np.linalg.norm(v))
+
+    if decoy.get("align") == "axis":
+        moved = np.array([0.0, math.copysign(norm, float(v[1]))])
+    else:
+        a = math.radians(float(decoy["deg"])) * float(rng.choice([-1.0, 1.0]))
+        moved = np.array([math.cos(a) * v[0] - math.sin(a) * v[1], math.sin(a) * v[0] + math.cos(a) * v[1]])
+
+    out = np.array([*(center + moved), 1.0]) if finite else np.array([*moved, 0.0])
+
+    return out / np.linalg.norm(out)
+
+
 def make_scene(cfg: dict[str, Any], cond: dict[str, Any], rng: np.random.Generator) -> Scene:
     width, height = cfg["image_size"]
     size = (int(width), int(height))
@@ -126,7 +155,11 @@ def make_scene(cfg: dict[str, Any], cond: dict[str, Any], rng: np.random.Generat
     pp = center + offset * np.array([math.cos(angle), math.sin(angle)])
     camera = Camera(focal, pp)
 
-    r = rotation(*(math.radians(rng.uniform(*cam_cfg[k])) for k in ("yaw_deg_range", "pitch_deg_range", "roll_deg_range")))
+    ranges = {k: tuple(cam_cfg[k]) for k in ("yaw_deg_range", "pitch_deg_range", "roll_deg_range")}
+    if "roll_deg" in cond:
+        roll = float(cond["roll_deg"]) * float(rng.choice([-1.0, 1.0]))
+        ranges["roll_deg_range"] = (roll, roll)
+    r = rotation(*(math.radians(rng.uniform(*ranges[k])) for k in ("yaw_deg_range", "pitch_deg_range", "roll_deg_range")))
 
     tilt = math.radians(float(cond.get("inconsistent_deg", 0.0)))
     world = [np.array([1.0, 0, 0]), np.array([0, 0, 1.0]), np.array([math.sin(tilt), -math.cos(tilt), 0])]
@@ -141,6 +174,29 @@ def make_scene(cfg: dict[str, Any], cond: dict[str, Any], rng: np.random.Generat
         s = segments_toward(true_vps[k], int(n), size, float(cond.get("noise_deg", 0.0)), length_range, rng)
         parts.append(s)
         labels.append(np.full(len(s), k))
+
+    if cond.get("distractor_deg"):
+        a = math.radians(float(cond["distractor_deg"]))
+        d_vp = camera.matrix() @ (r @ np.array([math.cos(a), 0.0, math.sin(a)]))
+        d_vp /= np.linalg.norm(d_vp)
+        n_d = int(cond.get("distractor_segments", seg_cfg["per_vp"][0]))
+        s = segments_toward(d_vp, n_d, size, float(cond.get("noise_deg", 0.0)), length_range, rng)
+        parts.append(s)
+        labels.append(np.full(len(s), -2))
+
+    decoy = cond.get("decoy_vertical")
+    if decoy:
+        d_vp = decoy_vertical_vp(true_vps[2], center, decoy, rng)
+        x_range = None
+        if decoy.get("x_width"):
+            strip = float(decoy["x_width"]) * width
+            x0 = rng.uniform(0.1 * width, 0.9 * width - strip)
+            x_range = (x0, x0 + strip)
+
+        d_len = tuple(float(x) for x in decoy.get("length_range", length_range))
+        s = segments_toward(d_vp, int(decoy["segments"]), size, float(cond.get("noise_deg", 0.0)), (d_len[0], d_len[1]), rng, x_range)
+        parts.append(s)
+        labels.append(np.full(len(s), -3))
 
     n_in = sum(len(p) for p in parts)
     frac = float(cond.get("outlier_fraction", 0.0))
@@ -222,6 +278,7 @@ def summarize(rows: list[dict[str, Any]], inconsistent: bool) -> dict[str, Any]:
         },
         "two_vp_focal": error_summary(col("two_vp_focal_rel_error")).to_dict(),
         "three_vp_focal": error_summary(relative_errors(col("three_vp_focal_px"), true_f)).to_dict(),
+        "manhattan_focal": error_summary(col("manhattan_focal_rel_error")).to_dict(),
         "three_vp_pp_error_median": float(np.nanmedian(col("three_vp_pp_error"))) if np.isfinite(col("three_vp_pp_error")).any() else None,
     }
 
@@ -241,11 +298,18 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path(__file__).with_name("config.json"))
     parser.add_argument("--device", default=None)
     parser.add_argument("--run-name", default=None)
+    parser.add_argument("--selection", choices=("strongest", "valid_pair", "frame"), default=None)
+
+    parser.add_argument("--vertical-choice", choices=VERTICAL_CHOICES, default=None)
 
     args = parser.parse_args()
     cfg = load_config(args.config)
     if args.device is not None:
         cfg["device"] = args.device
+    if args.selection is not None:
+        cfg["selection"] = args.selection
+    if args.vertical_choice is not None:
+        cfg["vp"]["vertical_choice"] = args.vertical_choice
 
     run_dir = make_run_dir(repo_path(cfg["results_dir"]), args.run_name)
     write_config(run_dir, cfg)
@@ -289,9 +353,19 @@ def main() -> None:
             else:
                 segments = scene.segments
 
-            est = estimate_vps(segments, scene.image_size, np.random.default_rng([seed, ci, si, 1]), **vp_cfg)
+            scene_vps = estimate_scene_vps(
+                segments, scene.image_size, np.random.default_rng([seed, ci, si, 1]),
+                mode=cfg["selection"], thresholds=thresholds, vp_options=vp_cfg,
+                manhattan_options=cfg["manhattan"], max_match_deg=float(cfg["max_match_deg"]),
+            )
+
+            est, frame = scene_vps.selected, scene_vps.frame
             scores = score_image(segments, est, scene.image_size, thresholds)
+
             row = {"condition": name, "scene": si, **evaluate(scene, est, scores, float(cfg["vp_match_deg"])), **scores.to_dict()}
+            row["manhattan_focal_rel_error"] = (
+                None if frame is None else abs(frame.focal - scene.camera.focal) / scene.camera.focal
+            )
             rows.append(row)
 
             unexpected = (scores.passed and inconsistent) or (not inconsistent and (not scores.passed or not row["all_vps_recovered"]))

@@ -6,6 +6,7 @@ Metrics for the experiments:
 - error_summary: summary of relative errors (NaN values are not counted).
 - quantile_threshold: smallest threshold t such that at least `pass_rate` of the finite values are <= t.
 - split_indices: random split of range(n) into (first, second) with round(n * fraction) items in `first`.
+- AUC: ROC AUC, seeded bootstrap 95 % CI, and TPR at a fixed FPR on the real images. Scores can be +inf.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from scipy.stats import rankdata
 
 from geometric_detection import FloatArray
 
@@ -147,3 +149,94 @@ def split_indices(n: int, fraction: float, rng: np.random.Generator) -> tuple[ND
     k = round(n * fraction)
 
     return np.sort(perm[:k]), np.sort(perm[k:])
+
+
+def _scores(values: ArrayLike, name: str) -> FloatArray:
+    v = np.asarray(values, dtype=np.float64).reshape(-1)
+    if np.isnan(v).any():
+        raise ValueError(f"{name} scores contain NaN")
+
+    return v
+
+
+def auc(fake: ArrayLike, real: ArrayLike) -> float | None:
+    """
+    ROC AUC = P(score of a random fake > score of a random real), ties count 1/2.
+    None if either group is empty.
+    """
+
+    pos, neg = _scores(fake, "fake"), _scores(real, "real")
+    if pos.size == 0 or neg.size == 0:
+        return None
+
+    ranks = rankdata(np.concatenate([pos, neg]))
+    u = float(ranks[: pos.size].sum()) - pos.size * (pos.size + 1) / 2
+
+    return u / (pos.size * neg.size)
+
+
+def tpr_at_fpr(fake: ArrayLike, real: ArrayLike, fpr: float) -> tuple[float | None, float | None, float | None]:
+    """
+    TPR, threshold, and achieved FPR for score > threshold. Threshold is the
+    smallest score s.t. at most fpr of the scores are above it. None if either
+    group is empty.
+    """
+
+    pos, neg = _scores(fake, "fake"), _scores(real, "real")
+    if pos.size == 0 or neg.size == 0:
+        return None, None, None
+
+    candidates = np.unique(neg)
+    above = np.array([np.count_nonzero(neg > t) for t in candidates]) / neg.size
+    t = float(candidates[np.flatnonzero(above <= fpr)[0]])
+
+    return float(np.count_nonzero(pos > t)) / pos.size, t, float(np.count_nonzero(neg > t)) / neg.size
+
+
+class DetectionSummary:
+    """
+    AUC with a seeded bootstrap 95 % CI and TPR at a fixed FPR.
+    """
+
+
+    def __init__(self, fake: ArrayLike, real: ArrayLike, rng: np.random.Generator, *, fpr: float = 0.01, bootstrap: int = 1000) -> None:
+        pos, neg = _scores(fake, "fake"), _scores(real, "real")
+        self.n_fake = int(pos.size)
+        self.n_real = int(neg.size)
+        self.auc = auc(pos, neg)
+        self.auc_ci_low: float | None = None
+        self.auc_ci_high: float | None = None
+        if self.auc is not None and bootstrap > 0:
+            samples = [
+                auc(pos[rng.integers(0, pos.size, pos.size)], neg[rng.integers(0, neg.size, neg.size)])
+                for _ in range(bootstrap)
+            ]
+            values = np.array([s for s in samples if s is not None])
+            self.auc_ci_low, self.auc_ci_high = (float(x) for x in np.quantile(values, [0.025, 0.975]))
+        self.fpr_target = fpr
+        self.tpr, self.threshold, self.fpr = tpr_at_fpr(pos, neg, fpr)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "n_fake": self.n_fake,
+            "n_real": self.n_real,
+            "auc": self.auc,
+            "auc_ci_low": self.auc_ci_low,
+            "auc_ci_high": self.auc_ci_high,
+            "fpr_target": self.fpr_target,
+            "tpr": self.tpr,
+            "threshold": self.threshold,
+            "fpr": self.fpr,
+        }
+
+    def __str__(self) -> str:
+        if self.auc is None:
+            return f"n/a ({self.n_fake} fake, {self.n_real} real)"
+        return (
+            f"AUC {self.auc:.3f} [{self.auc_ci_low:.3f}-{self.auc_ci_high:.3f}], "
+            f"TPR@{100 * self.fpr_target:g}%FPR {100 * (self.tpr or 0):.1f}% ({self.n_fake} fake, {self.n_real} real)"
+        )
+
+
+def detection_summary(fake: ArrayLike, real: ArrayLike, rng: np.random.Generator, *, fpr: float = 0.01, bootstrap: int = 1000) -> DetectionSummary:
+    return DetectionSummary(fake, real, rng, fpr=fpr, bootstrap=bootstrap)

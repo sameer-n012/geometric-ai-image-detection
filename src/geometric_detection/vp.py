@@ -16,7 +16,12 @@ Algorithm:
             segments are removed.
     3. Each segment goes to the VP with the smallest angle.
     4. Drop VPs with fewer than `min_support` segments; sort by support.
-    4. `find_vertical` marks the vertical VP.
+    5. `find_vertical` marks the vertical VP among the vertical candidates.
+
+`vertical_choice` options
+- "aligned": direction from the image center (closest to the image y-axis)
+- "strongest": the candidate with the most segments,
+- "length_spread": the candidate with the largest total segment length * horizontal spread
 """
 
 from __future__ import annotations
@@ -46,6 +51,12 @@ REFIT_ROUNDS = 3
 
 # Nominal focal length (in half-diagonals) used only to compare VP directions for merging
 NOMINAL_FOCAL = 2.0
+
+# Vertical candidate test defaults for estimate_vps and selection.
+VERTICAL_MAX_ANGLE_DEG = 20.0
+VERTICAL_MIN_DISTANCE = 1.0  # in half-diagonals from the image center
+
+VERTICAL_CHOICES = ("aligned", "strongest", "length_spread")
 
 
 class VanishingPoints:
@@ -263,8 +274,9 @@ def estimate_vps(
     min_support: int = 10,
     iterations: int = 1000,
     merge_angle_deg: float = 3.0,
-    vertical_max_angle_deg: float = 20.0,
-    vertical_min_distance: float = 1.0,
+    vertical_max_angle_deg: float = VERTICAL_MAX_ANGLE_DEG,
+    vertical_min_distance: float = VERTICAL_MIN_DISTANCE,
+    vertical_choice: str = "length_spread",
 ) -> VanishingPoints:
     """
     Find up to `max_vps` vanishing points using sequential RANSAC, then refit each on its inliers.
@@ -280,7 +292,8 @@ def estimate_vps(
         min_support: drop VPs with fewer inlier segments.
         iterations: RANSAC hypotheses per VP.
         merge_angle_deg: a new VP this close to an earlier one is a duplicate.
-        vertical_max_angle_deg, vertical_min_distance: see `find_vertical`.
+        vertical_max_angle_deg, vertical_min_distance: see `is_vertical_candidate`.
+        vertical_choice: "aligned", "strongest" or "length_spread".
 
     Returns:
         VanishingPoints with `vertical` set by `find_vertical`.
@@ -292,6 +305,8 @@ def estimate_vps(
 
     if max_vps < 1 or min_support < 2 or iterations < 1 or inlier_angle_deg <= 0:
         raise ValueError("max_vps >= 1, min_support >= 2, iterations >= 1, inlier_angle_deg > 0 are required")
+    if vertical_choice not in VERTICAL_CHOICES:
+        raise ValueError(f"Unknown vertical_choice {vertical_choice!r}")
 
     data = _NormalizedSegments(s, image_size)
     remaining = data.valid.copy()
@@ -342,48 +357,111 @@ def estimate_vps(
         return VanishingPoints(np.zeros((0, 3)), np.full(n, UNASSIGNED, dtype=np.int_), None)
 
     points = data.to_pixels(vps[order])
+    weight: FloatArray | None = None
+    if vertical_choice == "strongest":
+        weight = counts[order].astype(np.float64)
+    elif vertical_choice == "length_spread":
+        weight = family_length_spread(s, labels, len(order), image_size[0])
+
     vertical = find_vertical(
-        points, image_size, max_angle_deg=vertical_max_angle_deg, min_distance=vertical_min_distance
+        points, image_size, max_angle_deg=vertical_max_angle_deg, min_distance=vertical_min_distance, weight=weight
     )
 
     return VanishingPoints(points, labels, vertical)
+
+
+def family_length_spread(segments: FloatArray, labels: NDArray[np.int_], count: int, width: int) -> FloatArray:
+    """
+    Weight (count,) of each VP family for `vertical_choice="length_spread"`:
+        total segment length (px) * horizontal spread
+        spread = (90th - 10th percentile of the segment midpoint x) / image width
+
+    A family of many lines on one surface (e.g. textures) has a small spread
+    while true verticals generally spread across the image.
+    """
+
+    s = as_segments(segments)
+    lengths = np.hypot(s[:, 2] - s[:, 0], s[:, 3] - s[:, 1])
+    mid_x = 0.5 * (s[:, 0] + s[:, 2])
+
+    out = np.zeros(count)
+    for k in range(count):
+        sel = labels == k
+        if np.any(sel):
+            p10, p90 = np.percentile(mid_x[sel], [10.0, 90.0])
+            out[k] = float(lengths[sel].sum()) * float(p90 - p10) / width
+
+    return out
+
+
+def vertical_axis_angle(point: FloatArray, image_size: tuple[int, int], min_distance: float) -> float | None:
+    """
+    Angle (degrees) between the image y-axis and the direction from the image center to `point`.
+    None if `point` is a finite point closer than `min_distance` half-diagonals to the center.
+    """
+
+    p = np.asarray(point, dtype=np.float64).reshape(3)
+    if is_finite_point(p):
+        direction = to_euclidean(p) - image_center(image_size)
+        if np.linalg.norm(direction) < min_distance * 0.5 * math.hypot(*image_size):
+            return None
+    else:
+        direction = p[0:2]
+
+    norm = float(np.linalg.norm(direction))
+    if norm == 0:
+        return None
+
+    return math.degrees(math.acos(min(1.0, abs(float(direction[1])) / norm)))
+
+
+def is_vertical_candidate(
+    point: FloatArray,
+    image_size: tuple[int, int],
+    *,
+    max_angle_deg: float = VERTICAL_MAX_ANGLE_DEG,
+    min_distance: float = VERTICAL_MIN_DISTANCE,
+) -> bool:
+    """
+    True if `point` can be the vertical VP: its direction from the image center is within
+    `max_angle_deg` of the image y-axis and it is at least `min_distance` half-diagonals from the center.
+    Assumes an upright photo and a camera that does not look steeply down or up.
+    """
+
+    angle = vertical_axis_angle(point, image_size, min_distance)
+    return angle is not None and angle <= max_angle_deg
 
 
 def find_vertical(
     points: FloatArray,
     image_size: tuple[int, int],
     *,
-    max_angle_deg: float = 20.0,
-    min_distance: float = 1.0,
+    max_angle_deg: float = VERTICAL_MAX_ANGLE_DEG,
+    min_distance: float = VERTICAL_MIN_DISTANCE,
+    weight: FloatArray | None = None,
 ) -> int | None:
     """
-    Return the index of the VP that best matches the image's vertical direction,
-    or None. The VP whose direction from the image center is closest to the
-    image y-axis, if that angle is below `max_angle_deg` and the VP is at least
-    `min_distance` half-diagonals from the image center.
+    Return the index of the vertical VP among the vertical candidates (`is_vertical_candidate`), or None.
+
+    Without `weight`: the candidate whose direction from the image center is closest to the
+    image y-axis.
+
+    With `weight`: the candidate with the largest weight, ties broken by the smaller angle.
     """
 
     pts = np.asarray(points, dtype=np.float64).reshape(-1, 3)
-    center = image_center(image_size)
-    half_diag = 0.5 * math.hypot(*image_size)
+    if weight is not None and len(weight) != pts.shape[0]:
+        raise ValueError(f"weight has {len(weight)} entries for {pts.shape[0]} points")
 
-    best = None
-    best_angle = max_angle_deg
+    best: int | None = None
+    best_key: tuple[float, float] | None = None
     for i, p in enumerate(pts):
-        if is_finite_point(p):
-            direction = to_euclidean(p) - center
-            if np.linalg.norm(direction) < min_distance * half_diag:
-                continue
-
-        else:
-            direction = p[0:2]
-
-        norm = float(np.linalg.norm(direction))
-        if norm == 0:
+        angle = vertical_axis_angle(p, image_size, min_distance)
+        if angle is None or angle > max_angle_deg:
             continue
 
-        angle = math.degrees(math.acos(min(1.0, abs(float(direction[1])) / norm)))
-        if angle <= best_angle:
-            best, best_angle = i, angle
+        key = (-float(weight[i]), angle) if weight is not None else (0.0, angle)
+        if best_key is None or key < best_key:
+            best, best_key = i, key
 
     return best

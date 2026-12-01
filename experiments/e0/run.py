@@ -50,7 +50,8 @@ from geometric_detection.metrics import (
 from geometric_detection.preprocess import PreprocessConfig, prepare
 from geometric_detection.scores import ImageScores, Thresholds, score_image
 from geometric_detection.visualizer import render_overlay
-from geometric_detection.vp import VanishingPoints, estimate_vps
+from geometric_detection.vp import VanishingPoints
+from geometric_detection.manhattan import SceneVPs, estimate_scene_vps
 
 
 class Photo:
@@ -69,6 +70,7 @@ class Photo:
         self.true_focal: float | None = None
         self.segments: FloatArray = np.zeros((0, 4))
         self.vps: VanishingPoints | None = None
+        self.scene_vps: SceneVPs | None = None
         self.seconds = 0.0
 
 
@@ -124,7 +126,14 @@ def analyze(photo: Photo, detector: LineDetector, cfg: dict[str, Any], seed: int
     photo.segments = detector.detect(prepared.image, min_length=float(cfg["lines"]["min_length"]))
 
     rng = np.random.default_rng([seed, int(photo.sha256[:15], 16)])
-    photo.vps = estimate_vps(photo.segments, photo.size, rng, **cfg["vp"])
+    scene_vps = estimate_scene_vps(
+        photo.segments, photo.size, rng,
+        mode=cfg["selection"], thresholds=Thresholds(**cfg["thresholds"]), vp_options=cfg["vp"],
+        manhattan_options=cfg["manhattan"], max_match_deg=float(cfg["max_match_deg"]),
+    )
+
+    photo.scene_vps = scene_vps
+    photo.vps = scene_vps.selected
     photo.seconds = time.time() - t0
 
 
@@ -254,16 +263,21 @@ def main() -> None:
     split[calib_idx] = "calibration"
 
     err_two, err_three = focal_errors(photos, base_scores)
+    err_frame = relative_errors(
+        [np.nan if p.scene_vps is None or p.scene_vps.frame is None else p.scene_vps.frame.focal for p in photos],
+        [np.nan if p.true_focal is None else p.true_focal for p in photos],
+    )
     tol = float(cfg["focal_tolerance"])
     focal = {
         "photos_with_exif_focal": int(sum(p.true_focal is not None for p in photos)),
         "two_vp": error_summary(err_two, (0.05, tol, 0.20)).to_dict(),
         "three_vp": error_summary(err_three, (0.05, tol, 0.20)).to_dict(),
+        "manhattan_frame": error_summary(err_frame, (0.05, tol, 0.20)).to_dict(),
     }
 
     eval_scores = [cal_scores[i] for i in eval_idx]
     eval_summary = pass_summary(eval_scores)
-    pass_rate = eval_summary["passed_among_fully_testable"]["rate"]
+    pass_rate = eval_summary["passed_among_any_testable"]["rate"]
 
     two_vp_within = focal["two_vp"]["within"][f"{tol:g}"]["rate"]
     two_vp_median = focal["two_vp"]["median"]
@@ -309,6 +323,8 @@ def main() -> None:
             "true_focal_px": p.true_focal,
             "two_vp_focal_rel_error": err_two[i],
             "three_vp_focal_rel_error": err_three[i],
+            "manhattan_focal_rel_error": err_frame[i],
+            **(p.scene_vps.to_dict() if p.scene_vps is not None else {}),
             "passed_config_thresholds": s_base.passed,
             "passed_calibrated": s_cal.passed,
             "seconds": p.seconds,
@@ -340,12 +356,18 @@ def main() -> None:
         fig = render_overlay(image, p.segments, p.vps, cal_scores[i], title=title)
         fig.savefig(gallery / f"{kind}_{p.scene}_{p.path.stem}.png", dpi=80)
 
+    eval_any_testable = [
+        s.convergence.untestable is None or s.camera.untestable is None or s.horizon.untestable is None
+        for s in eval_scores
+    ]
+
     print()
     print(f"results: {run_dir}")
     print(f"calibrated thresholds: convergence {calibrated.convergence_deg:.3f} deg, horizon {calibrated.horizon_deg:.3f} deg "
           f"(target {cfg['calibration']['target_pass_rate_per_score']} per score, {len(calib_idx)} calibration photos)")
     print(f"fully testable (all): {proportion([s.fully_testable for s in cal_scores])}")
-    print(f"pass rate (eval half): {proportion([s.passed for s in eval_scores], [s.fully_testable for s in eval_scores])}")
+    print(f"pass rate (eval half, among photos with >= 1 testable score): "
+          f"{proportion([s.passed for s in eval_scores], eval_any_testable)}")
     print(f"2-VP focal: median rel err {two_vp_median}, within {tol:.0%}: {two_vp_within}")
     print(f"3-VP focal: median rel err {focal['three_vp']['median']}")
     print(f"untestable reasons: {summary['untestable_reasons']}")

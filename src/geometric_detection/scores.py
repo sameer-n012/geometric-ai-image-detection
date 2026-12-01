@@ -8,12 +8,16 @@ Each score has three possible results: pass, fail, or untestable.
 
 2. Camera validity: is there a real pinhole camera that produces these VPs?
     - 2-VP test: assume the principal point is the image center and two VPs are orthogonal
-        (the two strongest horizontal VPs; or one horizontal VP and the vertical VP).
+        (the two strongest horizontal VPs given; or one horizontal VP and the vertical VP).
         f^2 = -(v1 - c) . (v2 - c). Fail if f^2 <= 0 or f / max(W, H) is outside a reasonable range.
         A crop moves the principal point away from the center, so this test is not crop-robust.
     - 3-VP test: vertical VP + two horizontal VPs, assumed mutually orthogonal. The principal point is
         the orthocenter of the VP triangle. Fail if f^2 <= 0 (obtuse triangle) or the principal point
         is outside the image.
+    - Conditioning: the sign of f^2 = -(v1 - c) . (v2 - c) flips when the closer VP crosses the line
+        through c perpendicular to the direction of the farther VP. If the distance of the nearer
+        from the line is below `min_sign_margin`, VP position noise decides the result, so the
+        test is untestable.
 
 3. Horizon: do the horizontal VPs lie on the horizon given by the vertical VP?
    - Calibrated test: camera from the 2-VP test on two horizontal VPs. For each horizontal VP,
@@ -52,6 +56,7 @@ class Untestable(StrEnum):
     VP_AT_INFINITY = "vp_at_infinity"
     DEGENERATE_VPS = "degenerate_vps"
     NO_CAMERA = "no_camera"
+    ILL_CONDITIONED = "ill_conditioned"
 
 
 class Thresholds:
@@ -65,6 +70,7 @@ class Thresholds:
         focal_ratio_min: float = 0.3,
         focal_ratio_max: float = 5.0,
         horizon_deg: float = 2.0,
+        min_sign_margin: float = 0.05,
     ) -> None:
 
         # A VP is used only if at least this many segments are assigned to it.
@@ -85,6 +91,10 @@ class Thresholds:
         # Horizon fails if a horizontal VP is more than this many degrees out of the horizon.
         self.horizon_deg = horizon_deg
 
+        # Camera tests are untestable if the sign margin of a VP pair is below this.
+        # Given in units of the half image diagonal
+        self.min_sign_margin = min_sign_margin
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "min_segments_per_vp": self.min_segments_per_vp,
@@ -93,6 +103,7 @@ class Thresholds:
             "focal_ratio_min": self.focal_ratio_min,
             "focal_ratio_max": self.focal_ratio_max,
             "horizon_deg": self.horizon_deg,
+            "min_sign_margin": self.min_sign_margin,
         }
 
 
@@ -135,6 +146,24 @@ def _is_usable_vp(vp: FloatArray, image_size: tuple[int, int], max_distance: flo
     half_diag = 0.5 * math.hypot(*image_size)
 
     return float(np.linalg.norm(to_euclidean(vp) - image_center(image_size))) <= max_distance * half_diag
+
+
+def sign_margin(v1: FloatArray, v2: FloatArray, image_size: tuple[int, int]) -> float:
+    """
+    Distance of the nearer VP from the line through the image center perpendicular to the direction
+    of the farther VP, in half image diagonals. Both VPs must be finite.
+    """
+
+    center = image_center(image_size)
+    a = to_euclidean(v1) - center
+    b = to_euclidean(v2) - center
+    near, far = (a, b) if np.linalg.norm(a) <= np.linalg.norm(b) else (b, a)
+
+    far_len = float(np.linalg.norm(far))
+    if far_len == 0:
+        return 0.0
+
+    return abs(float(near @ far)) / far_len / (0.5 * math.hypot(*image_size))
 
 
 class ConvergenceResult:
@@ -354,6 +383,9 @@ def camera_validity_score(
     elif not (usable(pair[0]) and usable(pair[1])):
         result.two_vp_pair = pair
         result.two_vp_untestable = Untestable.VP_AT_INFINITY
+    elif sign_margin(vps.points[pair[0]], vps.points[pair[1]], image_size) < thresholds.min_sign_margin:
+        result.two_vp_pair = pair
+        result.two_vp_untestable = Untestable.ILL_CONDITIONED
     else:
         result.two_vp_pair = pair
         f2, cam = camera_from_two_vps(vps.points[pair[0]], vps.points[pair[1]], center)
@@ -374,6 +406,11 @@ def camera_validity_score(
         result.three_vp_untestable = Untestable.TOO_FEW_VPS
     elif not all(usable(i) for i in (horizontals[0], horizontals[1], vertical)):
         result.three_vp_untestable = Untestable.VP_AT_INFINITY
+    elif any(
+        sign_margin(vps.points[i], vps.points[j], image_size) < thresholds.min_sign_margin
+        for i, j in ((horizontals[0], horizontals[1]), (horizontals[0], vertical), (horizontals[1], vertical))
+    ):
+        result.three_vp_untestable = Untestable.ILL_CONDITIONED
     else:
         try:
             pp, f2, cam = camera_from_three_vps(

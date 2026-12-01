@@ -18,6 +18,6 @@ mkdir -p "$OUT_DIR"
 
 size="$(head_header "$URL" content-length)"
 [ -n "$size" ] || die "could not get the size of $URL"
-fetch "$URL" "$OUT_DIR/deeplsd_md.tar" "$size"
+fetch "$URL" "$OUT_DIR/deeplsd_md.tar" "$size" ""
 
 echo "Completed download of deeplsd_md.tar ($(gb "$size")) to $OUT_DIR"
