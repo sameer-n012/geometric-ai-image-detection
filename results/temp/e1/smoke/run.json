@@ -1,0 +1,129 @@
+{
+  "config": {
+    "seed": 123,
+    "device": "auto",
+    "weights": "data/raw/weights/deeplsd_md.tar",
+    "results_dir": "results/raw/e1",
+    "preprocess": {
+      "long_side": 1024,
+      "jpeg_quality": 90,
+      "allow_upscale": false
+    },
+    "lines": {
+      "min_length": 20.0,
+      "detector": {
+        "grad_nfa": true,
+        "filtering": true,
+        "merge": false,
+        "grad_thresh": 3.0
+      }
+    },
+    "selection": "valid_pair",
+    "max_match_deg": 15.0,
+    "manhattan": {
+      "inlier_angle_deg": 2.0,
+      "focal_ratio_range": [
+        0.3,
+        5.0
+      ],
+      "focal_steps": 24,
+      "hypotheses_per_focal": 200,
+      "refine_rounds": 3,
+      "min_segments": 10
+    },
+    "vp": {
+      "max_vps": 5,
+      "inlier_angle_deg": 2.0,
+      "min_support": 10,
+      "iterations": 1000,
+      "vertical_choice": "length_spread"
+    },
+    "thresholds": {
+      "min_segments_per_vp": 10,
+      "max_vp_distance": 50.0,
+      "convergence_deg": 1.0,
+      "focal_ratio_min": 0.3,
+      "focal_ratio_max": 5.0,
+      "horizon_deg": 2.0,
+      "min_sign_margin": 0.05
+    },
+    "sources": {
+      "sarkar_real_indoor": [
+        "data/processed/sarkar1024_pilot/Indoor_Real_1024"
+      ],
+      "lsun_indoor": [
+        "data/processed/lsun_pilot/bedroom_val",
+        "data/processed/lsun_pilot/classroom_val",
+        "data/processed/lsun_pilot/conference_room_val",
+        "data/processed/lsun_pilot/dining_room_val",
+        "data/processed/lsun_pilot/kitchen_val",
+        "data/processed/lsun_pilot/living_room_val",
+        "data/processed/lsun_pilot/restaurant_val"
+      ],
+      "sdxl_indoor": [
+        "data/processed/sarkar1024_pilot/SDXL_Indoor_1024"
+      ],
+      "pixart_indoor": [
+        "data/processed/sarkar1024_pilot/PixArt_Indoor_1024"
+      ],
+      "bdd100k": [
+        "data/processed/bdd100k_pilot/10k"
+      ],
+      "sdxl_outdoor": [
+        "data/processed/sarkar1024_pilot/SDXL_Outdoor_1024"
+      ],
+      "pixart_outdoor": [
+        "data/processed/sarkar1024_pilot/PixArt_Outdoor_1024"
+      ]
+    },
+    "comparisons": [
+      {
+        "name": "indoor_sdxl_vs_sarkar_real",
+        "fake": "sdxl_indoor",
+        "real": "sarkar_real_indoor"
+      },
+      {
+        "name": "indoor_pixart_vs_sarkar_real",
+        "fake": "pixart_indoor",
+        "real": "sarkar_real_indoor"
+      },
+      {
+        "name": "indoor_sdxl_vs_lsun",
+        "fake": "sdxl_indoor",
+        "real": "lsun_indoor"
+      },
+      {
+        "name": "indoor_pixart_vs_lsun",
+        "fake": "pixart_indoor",
+        "real": "lsun_indoor"
+      },
+      {
+        "name": "outdoor_sdxl_vs_bdd100k",
+        "fake": "sdxl_outdoor",
+        "real": "bdd100k"
+      },
+      {
+        "name": "outdoor_pixart_vs_bdd100k",
+        "fake": "pixart_outdoor",
+        "real": "bdd100k"
+      }
+    ],
+    "fpr": 0.01,
+    "bootstrap": 1000,
+    "gallery": {
+      "flagged_per_source": 6,
+      "passed_per_source": 2
+    }
+  },
+  "started_utc": "2026-12-01T05:19:43+00:00",
+  "image_counts": {
+    "sarkar_real_indoor": 5,
+    "lsun_indoor": 5,
+    "sdxl_indoor": 5,
+    "pixart_indoor": 5,
+    "sdxl_outdoor": 5,
+    "pixart_outdoor": 5
+  },
+  "limit": 5,
+  "line_cache": "/Users/sameer/Documents/programming/uiuc/543-final-wrapper/geometric-ai-image-detection/data/cache/lines/c5b6ff0f5acfe687"
+}

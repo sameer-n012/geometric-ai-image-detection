@@ -1,0 +1,803 @@
+{
+  "thresholds": {
+    "min_segments_per_vp": 10,
+    "max_vp_distance": 50.0,
+    "convergence_deg": 1.0,
+    "focal_ratio_min": 0.3,
+    "focal_ratio_max": 5.0,
+    "horizon_deg": 2.0,
+    "min_sign_margin": 0.05
+  },
+  "sources": {
+    "sarkar_real_indoor": {
+      "images": 5,
+      "fully_testable": {
+        "successes": 3,
+        "total": 5,
+        "rate": 0.6,
+        "ci95_low": 0.23071993220883708,
+        "ci95_high": 0.8823817688407467
+      },
+      "any_testable": {
+        "successes": 5,
+        "total": 5,
+        "rate": 1.0,
+        "ci95_low": 0.5655085052479191,
+        "ci95_high": 1.0
+      },
+      "flagged_among_any_testable": {
+        "successes": 4,
+        "total": 5,
+        "rate": 0.8,
+        "ci95_low": 0.3755282641185388,
+        "ci95_high": 0.9637768390302125
+      },
+      "testable": {
+        "convergence": {
+          "successes": 5,
+          "total": 5,
+          "rate": 1.0,
+          "ci95_low": 0.5655085052479191,
+          "ci95_high": 1.0
+        },
+        "camera_2vp": {
+          "successes": 4,
+          "total": 5,
+          "rate": 0.8,
+          "ci95_low": 0.3755282641185388,
+          "ci95_high": 0.9637768390302125
+        },
+        "camera_3vp": {
+          "successes": 1,
+          "total": 5,
+          "rate": 0.2,
+          "ci95_low": 0.03622316096978745,
+          "ci95_high": 0.6244717358814613
+        },
+        "horizon": {
+          "successes": 3,
+          "total": 5,
+          "rate": 0.6,
+          "ci95_low": 0.23071993220883708,
+          "ci95_high": 0.8823817688407467
+        }
+      },
+      "violated_among_testable": {
+        "convergence": {
+          "successes": 0,
+          "total": 5,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.43449149475208104
+        },
+        "camera_2vp": {
+          "successes": 1,
+          "total": 4,
+          "rate": 0.25,
+          "ci95_low": 0.045586062644636216,
+          "ci95_high": 0.6993639475573634
+        },
+        "camera_3vp": {
+          "successes": 0,
+          "total": 1,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.7934567085261071
+        },
+        "horizon": {
+          "successes": 3,
+          "total": 3,
+          "rate": 1.0,
+          "ci95_low": 0.43849391955098227,
+          "ci95_high": 1.0
+        }
+      }
+    },
+    "lsun_indoor": {
+      "images": 5,
+      "fully_testable": {
+        "successes": 4,
+        "total": 5,
+        "rate": 0.8,
+        "ci95_low": 0.3755282641185388,
+        "ci95_high": 0.9637768390302125
+      },
+      "any_testable": {
+        "successes": 5,
+        "total": 5,
+        "rate": 1.0,
+        "ci95_low": 0.5655085052479191,
+        "ci95_high": 1.0
+      },
+      "flagged_among_any_testable": {
+        "successes": 1,
+        "total": 5,
+        "rate": 0.2,
+        "ci95_low": 0.03622316096978745,
+        "ci95_high": 0.6244717358814613
+      },
+      "testable": {
+        "convergence": {
+          "successes": 5,
+          "total": 5,
+          "rate": 1.0,
+          "ci95_low": 0.5655085052479191,
+          "ci95_high": 1.0
+        },
+        "camera_2vp": {
+          "successes": 5,
+          "total": 5,
+          "rate": 1.0,
+          "ci95_low": 0.5655085052479191,
+          "ci95_high": 1.0
+        },
+        "camera_3vp": {
+          "successes": 1,
+          "total": 5,
+          "rate": 0.2,
+          "ci95_low": 0.03622316096978745,
+          "ci95_high": 0.6244717358814613
+        },
+        "horizon": {
+          "successes": 4,
+          "total": 5,
+          "rate": 0.8,
+          "ci95_low": 0.3755282641185388,
+          "ci95_high": 0.9637768390302125
+        }
+      },
+      "violated_among_testable": {
+        "convergence": {
+          "successes": 0,
+          "total": 5,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.43449149475208104
+        },
+        "camera_2vp": {
+          "successes": 0,
+          "total": 5,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.43449149475208104
+        },
+        "camera_3vp": {
+          "successes": 0,
+          "total": 1,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.7934567085261071
+        },
+        "horizon": {
+          "successes": 1,
+          "total": 4,
+          "rate": 0.25,
+          "ci95_low": 0.045586062644636216,
+          "ci95_high": 0.6993639475573634
+        }
+      }
+    },
+    "sdxl_indoor": {
+      "images": 5,
+      "fully_testable": {
+        "successes": 2,
+        "total": 5,
+        "rate": 0.4,
+        "ci95_low": 0.1176182311592533,
+        "ci95_high": 0.769280067791163
+      },
+      "any_testable": {
+        "successes": 5,
+        "total": 5,
+        "rate": 1.0,
+        "ci95_low": 0.5655085052479191,
+        "ci95_high": 1.0
+      },
+      "flagged_among_any_testable": {
+        "successes": 2,
+        "total": 5,
+        "rate": 0.4,
+        "ci95_low": 0.1176182311592533,
+        "ci95_high": 0.769280067791163
+      },
+      "testable": {
+        "convergence": {
+          "successes": 5,
+          "total": 5,
+          "rate": 1.0,
+          "ci95_low": 0.5655085052479191,
+          "ci95_high": 1.0
+        },
+        "camera_2vp": {
+          "successes": 2,
+          "total": 5,
+          "rate": 0.4,
+          "ci95_low": 0.1176182311592533,
+          "ci95_high": 0.769280067791163
+        },
+        "camera_3vp": {
+          "successes": 0,
+          "total": 5,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.43449149475208104
+        },
+        "horizon": {
+          "successes": 2,
+          "total": 5,
+          "rate": 0.4,
+          "ci95_low": 0.1176182311592533,
+          "ci95_high": 0.769280067791163
+        }
+      },
+      "violated_among_testable": {
+        "convergence": {
+          "successes": 0,
+          "total": 5,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.43449149475208104
+        },
+        "camera_2vp": {
+          "successes": 0,
+          "total": 2,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576280471103807
+        },
+        "camera_3vp": {
+          "successes": 0,
+          "total": 0,
+          "rate": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "horizon": {
+          "successes": 2,
+          "total": 2,
+          "rate": 1.0,
+          "ci95_low": 0.34237195288961925,
+          "ci95_high": 1.0
+        }
+      }
+    },
+    "pixart_indoor": {
+      "images": 5,
+      "fully_testable": {
+        "successes": 3,
+        "total": 5,
+        "rate": 0.6,
+        "ci95_low": 0.23071993220883708,
+        "ci95_high": 0.8823817688407467
+      },
+      "any_testable": {
+        "successes": 5,
+        "total": 5,
+        "rate": 1.0,
+        "ci95_low": 0.5655085052479191,
+        "ci95_high": 1.0
+      },
+      "flagged_among_any_testable": {
+        "successes": 4,
+        "total": 5,
+        "rate": 0.8,
+        "ci95_low": 0.3755282641185388,
+        "ci95_high": 0.9637768390302125
+      },
+      "testable": {
+        "convergence": {
+          "successes": 5,
+          "total": 5,
+          "rate": 1.0,
+          "ci95_low": 0.5655085052479191,
+          "ci95_high": 1.0
+        },
+        "camera_2vp": {
+          "successes": 3,
+          "total": 5,
+          "rate": 0.6,
+          "ci95_low": 0.23071993220883708,
+          "ci95_high": 0.8823817688407467
+        },
+        "camera_3vp": {
+          "successes": 1,
+          "total": 5,
+          "rate": 0.2,
+          "ci95_low": 0.03622316096978745,
+          "ci95_high": 0.6244717358814613
+        },
+        "horizon": {
+          "successes": 3,
+          "total": 5,
+          "rate": 0.6,
+          "ci95_low": 0.23071993220883708,
+          "ci95_high": 0.8823817688407467
+        }
+      },
+      "violated_among_testable": {
+        "convergence": {
+          "successes": 2,
+          "total": 5,
+          "rate": 0.4,
+          "ci95_low": 0.1176182311592533,
+          "ci95_high": 0.769280067791163
+        },
+        "camera_2vp": {
+          "successes": 0,
+          "total": 3,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.5615060804490177
+        },
+        "camera_3vp": {
+          "successes": 1,
+          "total": 1,
+          "rate": 1.0,
+          "ci95_low": 0.20654329147389294,
+          "ci95_high": 1.0
+        },
+        "horizon": {
+          "successes": 2,
+          "total": 3,
+          "rate": 0.6666666666666666,
+          "ci95_low": 0.2076549551264879,
+          "ci95_high": 0.9385096847238394
+        }
+      }
+    },
+    "sdxl_outdoor": {
+      "images": 5,
+      "fully_testable": {
+        "successes": 1,
+        "total": 5,
+        "rate": 0.2,
+        "ci95_low": 0.03622316096978745,
+        "ci95_high": 0.6244717358814613
+      },
+      "any_testable": {
+        "successes": 5,
+        "total": 5,
+        "rate": 1.0,
+        "ci95_low": 0.5655085052479191,
+        "ci95_high": 1.0
+      },
+      "flagged_among_any_testable": {
+        "successes": 2,
+        "total": 5,
+        "rate": 0.4,
+        "ci95_low": 0.1176182311592533,
+        "ci95_high": 0.769280067791163
+      },
+      "testable": {
+        "convergence": {
+          "successes": 5,
+          "total": 5,
+          "rate": 1.0,
+          "ci95_low": 0.5655085052479191,
+          "ci95_high": 1.0
+        },
+        "camera_2vp": {
+          "successes": 3,
+          "total": 5,
+          "rate": 0.6,
+          "ci95_low": 0.23071993220883708,
+          "ci95_high": 0.8823817688407467
+        },
+        "camera_3vp": {
+          "successes": 0,
+          "total": 5,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.43449149475208104
+        },
+        "horizon": {
+          "successes": 1,
+          "total": 5,
+          "rate": 0.2,
+          "ci95_low": 0.03622316096978745,
+          "ci95_high": 0.6244717358814613
+        }
+      },
+      "violated_among_testable": {
+        "convergence": {
+          "successes": 0,
+          "total": 5,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.43449149475208104
+        },
+        "camera_2vp": {
+          "successes": 1,
+          "total": 3,
+          "rate": 0.3333333333333333,
+          "ci95_low": 0.0614903152761605,
+          "ci95_high": 0.7923450448735121
+        },
+        "camera_3vp": {
+          "successes": 0,
+          "total": 0,
+          "rate": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "horizon": {
+          "successes": 1,
+          "total": 1,
+          "rate": 1.0,
+          "ci95_low": 0.20654329147389294,
+          "ci95_high": 1.0
+        }
+      }
+    },
+    "pixart_outdoor": {
+      "images": 5,
+      "fully_testable": {
+        "successes": 3,
+        "total": 5,
+        "rate": 0.6,
+        "ci95_low": 0.23071993220883708,
+        "ci95_high": 0.8823817688407467
+      },
+      "any_testable": {
+        "successes": 5,
+        "total": 5,
+        "rate": 1.0,
+        "ci95_low": 0.5655085052479191,
+        "ci95_high": 1.0
+      },
+      "flagged_among_any_testable": {
+        "successes": 3,
+        "total": 5,
+        "rate": 0.6,
+        "ci95_low": 0.23071993220883708,
+        "ci95_high": 0.8823817688407467
+      },
+      "testable": {
+        "convergence": {
+          "successes": 5,
+          "total": 5,
+          "rate": 1.0,
+          "ci95_low": 0.5655085052479191,
+          "ci95_high": 1.0
+        },
+        "camera_2vp": {
+          "successes": 3,
+          "total": 5,
+          "rate": 0.6,
+          "ci95_low": 0.23071993220883708,
+          "ci95_high": 0.8823817688407467
+        },
+        "camera_3vp": {
+          "successes": 0,
+          "total": 5,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.43449149475208104
+        },
+        "horizon": {
+          "successes": 3,
+          "total": 5,
+          "rate": 0.6,
+          "ci95_low": 0.23071993220883708,
+          "ci95_high": 0.8823817688407467
+        }
+      },
+      "violated_among_testable": {
+        "convergence": {
+          "successes": 1,
+          "total": 5,
+          "rate": 0.2,
+          "ci95_low": 0.03622316096978745,
+          "ci95_high": 0.6244717358814613
+        },
+        "camera_2vp": {
+          "successes": 0,
+          "total": 3,
+          "rate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.5615060804490177
+        },
+        "camera_3vp": {
+          "successes": 0,
+          "total": 0,
+          "rate": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "horizon": {
+          "successes": 2,
+          "total": 3,
+          "rate": 0.6666666666666666,
+          "ci95_low": 0.2076549551264879,
+          "ci95_high": 0.9385096847238394
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "indoor_sdxl_vs_sarkar_real": {
+      "fake": "sdxl_indoor",
+      "real": "sarkar_real_indoor",
+      "fake_images": 5,
+      "real_images": 5,
+      "scores": {
+        "convergence": {
+          "testable_fake": 1.0,
+          "testable_real": 1.0,
+          "n_fake": 5,
+          "n_real": 5,
+          "auc": 0.68,
+          "auc_ci_low": 0.32,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.0,
+          "threshold": 0.9987411036278807,
+          "fpr": 0.0
+        },
+        "camera_2vp": {
+          "testable_fake": 0.4,
+          "testable_real": 0.8,
+          "n_fake": 2,
+          "n_real": 4,
+          "auc": 0.375,
+          "auc_ci_low": 0.0,
+          "auc_ci_high": 0.875,
+          "fpr_target": 0.01,
+          "tpr": 0.0,
+          "threshold": null,
+          "fpr": 0.0
+        },
+        "camera_3vp": {
+          "testable_fake": 0.0,
+          "testable_real": 0.2,
+          "n_fake": 0,
+          "n_real": 1,
+          "auc": null,
+          "auc_ci_low": null,
+          "auc_ci_high": null,
+          "fpr_target": 0.01,
+          "tpr": null,
+          "threshold": null,
+          "fpr": null
+        },
+        "horizon": {
+          "testable_fake": 0.4,
+          "testable_real": 0.6,
+          "n_fake": 2,
+          "n_real": 3,
+          "auc": 0.3333333333333333,
+          "auc_ci_low": 0.0,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.0,
+          "threshold": 1.863365239620194,
+          "fpr": 0.0
+        },
+        "combined": {
+          "n_fake": 5,
+          "n_real": 5,
+          "auc": 0.28,
+          "auc_ci_low": 0.0,
+          "auc_ci_high": 0.68,
+          "fpr_target": 0.01,
+          "tpr": 0.0,
+          "threshold": null,
+          "fpr": 0.0
+        }
+      }
+    },
+    "indoor_pixart_vs_sarkar_real": {
+      "fake": "pixart_indoor",
+      "real": "sarkar_real_indoor",
+      "fake_images": 5,
+      "real_images": 5,
+      "scores": {
+        "convergence": {
+          "testable_fake": 1.0,
+          "testable_real": 1.0,
+          "n_fake": 5,
+          "n_real": 5,
+          "auc": 0.84,
+          "auc_ci_low": 0.52,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.4,
+          "threshold": 0.9987411036278807,
+          "fpr": 0.0
+        },
+        "camera_2vp": {
+          "testable_fake": 0.6,
+          "testable_real": 0.8,
+          "n_fake": 3,
+          "n_real": 4,
+          "auc": 0.5833333333333334,
+          "auc_ci_low": 0.16666666666666666,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.0,
+          "threshold": null,
+          "fpr": 0.0
+        },
+        "camera_3vp": {
+          "testable_fake": 0.2,
+          "testable_real": 0.2,
+          "n_fake": 1,
+          "n_real": 1,
+          "auc": 1.0,
+          "auc_ci_low": 1.0,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 1.0,
+          "threshold": 0.17579663993895767,
+          "fpr": 0.0
+        },
+        "horizon": {
+          "testable_fake": 0.6,
+          "testable_real": 0.6,
+          "n_fake": 3,
+          "n_real": 3,
+          "auc": 0.6666666666666666,
+          "auc_ci_low": 0.0,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.6666666666666666,
+          "threshold": 1.863365239620194,
+          "fpr": 0.0
+        },
+        "combined": {
+          "n_fake": 5,
+          "n_real": 5,
+          "auc": 0.58,
+          "auc_ci_low": 0.19950000000000004,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.0,
+          "threshold": null,
+          "fpr": 0.0
+        }
+      }
+    },
+    "indoor_sdxl_vs_lsun": {
+      "fake": "sdxl_indoor",
+      "real": "lsun_indoor",
+      "fake_images": 5,
+      "real_images": 5,
+      "scores": {
+        "convergence": {
+          "testable_fake": 1.0,
+          "testable_real": 1.0,
+          "n_fake": 5,
+          "n_real": 5,
+          "auc": 0.4,
+          "auc_ci_low": 0.0,
+          "auc_ci_high": 0.8,
+          "fpr_target": 0.01,
+          "tpr": 0.0,
+          "threshold": 0.996874000811055,
+          "fpr": 0.0
+        },
+        "camera_2vp": {
+          "testable_fake": 0.4,
+          "testable_real": 1.0,
+          "n_fake": 2,
+          "n_real": 5,
+          "auc": 0.4,
+          "auc_ci_low": 0.0,
+          "auc_ci_high": 0.8,
+          "fpr_target": 0.01,
+          "tpr": 0.0,
+          "threshold": 0.6419837951993973,
+          "fpr": 0.0
+        },
+        "camera_3vp": {
+          "testable_fake": 0.0,
+          "testable_real": 0.2,
+          "n_fake": 0,
+          "n_real": 1,
+          "auc": null,
+          "auc_ci_low": null,
+          "auc_ci_high": null,
+          "fpr_target": 0.01,
+          "tpr": null,
+          "threshold": null,
+          "fpr": null
+        },
+        "horizon": {
+          "testable_fake": 0.4,
+          "testable_real": 0.8,
+          "n_fake": 2,
+          "n_real": 4,
+          "auc": 1.0,
+          "auc_ci_low": 1.0,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 1.0,
+          "threshold": 1.0490855569915305,
+          "fpr": 0.0
+        },
+        "combined": {
+          "n_fake": 5,
+          "n_real": 5,
+          "auc": 0.56,
+          "auc_ci_low": 0.16,
+          "auc_ci_high": 0.92,
+          "fpr_target": 0.01,
+          "tpr": 0.4,
+          "threshold": 1.0490855569915305,
+          "fpr": 0.0
+        }
+      }
+    },
+    "indoor_pixart_vs_lsun": {
+      "fake": "pixart_indoor",
+      "real": "lsun_indoor",
+      "fake_images": 5,
+      "real_images": 5,
+      "scores": {
+        "convergence": {
+          "testable_fake": 1.0,
+          "testable_real": 1.0,
+          "n_fake": 5,
+          "n_real": 5,
+          "auc": 0.64,
+          "auc_ci_low": 0.2790000000000001,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.4,
+          "threshold": 0.996874000811055,
+          "fpr": 0.0
+        },
+        "camera_2vp": {
+          "testable_fake": 0.6,
+          "testable_real": 1.0,
+          "n_fake": 3,
+          "n_real": 5,
+          "auc": 0.6,
+          "auc_ci_low": 0.13166666666666677,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.3333333333333333,
+          "threshold": 0.6419837951993973,
+          "fpr": 0.0
+        },
+        "camera_3vp": {
+          "testable_fake": 0.2,
+          "testable_real": 0.2,
+          "n_fake": 1,
+          "n_real": 1,
+          "auc": 1.0,
+          "auc_ci_low": 1.0,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 1.0,
+          "threshold": 0.04205784580573462,
+          "fpr": 0.0
+        },
+        "horizon": {
+          "testable_fake": 0.6,
+          "testable_real": 0.8,
+          "n_fake": 3,
+          "n_real": 4,
+          "auc": 0.9166666666666666,
+          "auc_ci_low": 0.5,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.6666666666666666,
+          "threshold": 1.0490855569915305,
+          "fpr": 0.0
+        },
+        "combined": {
+          "n_fake": 5,
+          "n_real": 5,
+          "auc": 0.76,
+          "auc_ci_low": 0.3990000000000001,
+          "auc_ci_high": 1.0,
+          "fpr_target": 0.01,
+          "tpr": 0.6,
+          "threshold": 1.0490855569915305,
+          "fpr": 0.0
+        }
+      }
+    }
+  }
+}

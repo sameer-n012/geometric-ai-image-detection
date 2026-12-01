@@ -1,0 +1,129 @@
+{
+  "config": {
+    "seed": 123,
+    "results_dir": "results/raw/synth_check",
+    "device": "auto",
+    "weights": "data/raw/weights/deeplsd_md.tar",
+    "image_size": [
+      1024,
+      768
+    ],
+    "scenes_per_condition": 100,
+    "vp_match_deg": 2.0,
+    "gallery_per_condition": 3,
+    "camera": {
+      "focal_ratio_range": [
+        0.6,
+        1.5
+      ],
+      "yaw_deg_range": [
+        -60,
+        60
+      ],
+      "pitch_deg_range": [
+        -20,
+        20
+      ],
+      "roll_deg_range": [
+        -5,
+        5
+      ]
+    },
+    "segments": {
+      "per_vp": [
+        40,
+        30,
+        25
+      ],
+      "length_range": [
+        30,
+        150
+      ]
+    },
+    "lines": {
+      "min_length": 20.0
+    },
+    "selection": "strongest",
+    "vp": {
+      "max_vps": 5,
+      "inlier_angle_deg": 2.0,
+      "min_support": 10,
+      "iterations": 1000
+    },
+    "manhattan": {
+      "inlier_angle_deg": 2.0,
+      "focal_ratio_range": [
+        0.3,
+        5.0
+      ],
+      "focal_steps": 24,
+      "hypotheses_per_focal": 200,
+      "refine_rounds": 3,
+      "min_segments": 10
+    },
+    "max_match_deg": 15.0,
+    "thresholds": {},
+    "conditions": [
+      {
+        "name": "clean",
+        "noise_deg": 0.0,
+        "outlier_fraction": 0.0
+      },
+      {
+        "name": "noisy",
+        "noise_deg": 0.5,
+        "outlier_fraction": 0.2
+      },
+      {
+        "name": "very_noisy",
+        "noise_deg": 1.0,
+        "outlier_fraction": 0.4
+      },
+      {
+        "name": "pp_offset_10pct",
+        "noise_deg": 0.5,
+        "outlier_fraction": 0.2,
+        "pp_offset": 0.1
+      },
+      {
+        "name": "inconsistent_3deg",
+        "noise_deg": 0.5,
+        "outlier_fraction": 0.2,
+        "inconsistent_deg": 3.0
+      },
+      {
+        "name": "inconsistent_10deg",
+        "noise_deg": 0.5,
+        "outlier_fraction": 0.2,
+        "inconsistent_deg": 10.0
+      },
+      {
+        "name": "inconsistent_20deg",
+        "noise_deg": 0.5,
+        "outlier_fraction": 0.2,
+        "inconsistent_deg": 20.0
+      },
+      {
+        "name": "distractor_30deg",
+        "noise_deg": 0.5,
+        "outlier_fraction": 0.2,
+        "distractor_deg": 30.0
+      },
+      {
+        "name": "distractor_30deg_3deg",
+        "noise_deg": 0.5,
+        "outlier_fraction": 0.2,
+        "distractor_deg": 30.0,
+        "inconsistent_deg": 3.0
+      },
+      {
+        "name": "rendered",
+        "noise_deg": 0.0,
+        "outlier_fraction": 0.2,
+        "render": true,
+        "scenes": 20
+      }
+    ]
+  },
+  "started_utc": "2026-12-01T00:36:57+00:00"
+}

@@ -1,0 +1,67 @@
+{
+  "config": {
+    "seed": 123,
+    "device": "auto",
+    "weights": "data/raw/weights/deeplsd_md.tar",
+    "data_dir": "data/processed/phone",
+    "results_dir": "results/raw/e0",
+    "scenes": [
+      "indoor",
+      "outdoor"
+    ],
+    "lens_groups": [
+      "main"
+    ],
+    "preprocess": {
+      "long_side": 1024,
+      "jpeg_quality": 90,
+      "allow_upscale": false
+    },
+    "lines": {
+      "min_length": 20.0,
+      "detector": {
+        "grad_nfa": true,
+        "filtering": true,
+        "merge": false,
+        "grad_thresh": 3.0
+      }
+    },
+    "vp": {
+      "max_vps": 3,
+      "inlier_angle_deg": 2.0,
+      "min_support": 10,
+      "iterations": 1000
+    },
+    "thresholds": {
+      "min_segments_per_vp": 10,
+      "max_vp_distance": 50.0,
+      "convergence_deg": 1.0,
+      "focal_ratio_min": 0.3,
+      "focal_ratio_max": 5.0,
+      "horizon_deg": 2.0
+    },
+    "calibration": {
+      "fraction": 0.5,
+      "target_pass_rate_per_score": 0.97
+    },
+    "focal_tolerance": 0.1,
+    "target_pass_rate": 0.9,
+    "gallery": {
+      "max_failures": 40,
+      "max_untestable": 20,
+      "max_passes": 5
+    }
+  },
+  "started_utc": "2026-12-01T00:08:22+00:00",
+  "input_counts": {
+    "by_scene": {
+      "indoor": 53,
+      "outdoor": 60
+    },
+    "excluded_by_lens_group": {
+      "ultrawide": 22,
+      "tele": 14
+    }
+  },
+  "limit": null
+}
